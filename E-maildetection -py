@@ -1,0 +1,35 @@
+from sklearn.feature_extraction.text import CountVectorizer
+from sklearn.model_selection import train_test_split
+from sklearn.naive_bayes import MultinomialNB
+from sklearn.metrics import accuracy_score, confusion_matrix
+
+emails = [
+    "Congratulations! You won a prize. Click here now",
+    "Verify your bank account immediately",
+    "Meeting scheduled for tomorrow",
+    "Project report attached",
+    "Claim your free gift card now",
+    "Team meeting at 10 AM"
+]
+
+labels = ["Phishing", "Phishing", "Safe", "Safe", "Phishing", "Safe"]
+
+X_train, X_test, y_train, y_test = train_test_split(
+    emails, labels, test_size=0.3, random_state=42
+)
+
+vectorizer = CountVectorizer()
+X_train = vectorizer.fit_transform(X_train)
+X_test = vectorizer.transform(X_test)
+
+model = MultinomialNB()
+model.fit(X_train, y_train)
+
+pred = model.predict(X_test)
+
+print("Accuracy:", accuracy_score(y_test, pred))
+print("Confusion Matrix:\n", confusion_matrix(y_test, pred))
+
+msg = input("Enter Email Text: ")
+msg_vec = vectorizer.transform([msg])
+print("Prediction:", model.predict(msg_vec)[0])
